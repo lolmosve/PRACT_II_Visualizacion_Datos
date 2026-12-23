@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Visualización sobre empleo, ingresos, cuidados y maternidad a partir de la Encuesta de Fecundidad del INE de 2018.">
+  <meta name="theme-color" content="#f4f1ea">
+  <title>La penalización de la maternidad · Visualización de datos</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <a class="wordmark" href="#inicio" aria-label="Volver al inicio"> <span></span> </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="#empleo">Empleo</a>
+      <a href="#ingresos">Ingresos</a>
+      <a href="#cuidados">Cuidados</a>
+      <a href="#trayectoria">Trayectoria</a>
+      <a href="#hijos">Edad de los hijos</a>
+    </nav>
+    <span class="edition">ESPAÑA · 2018</span>
+  </header>
+
+  <main id="contenido">
+    <section class="hero" id="inicio">
+      <div class="hero-topline"><span>VISUALIZACIÓN DE DATOS</span><span>ENCUESTA DE FECUNDIDAD · INE</span></div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">TRABAJO, FAMILIA Y DESIGUALDAD</p>
+          <h1>La penalización<br>de la <em>maternidad</em></h1>
+          <p class="hero-deck">¿Tener hijos afecta de la misma manera a la vida laboral de mujeres y hombres?</p>
+          <p class="hero-intro">La llegada de los hijos puede cambiar mucho más que la vida familiar. También puede marcar diferencias en el trabajo y la economía.</p>
+          <a class="text-link" href="#empleo">Entrar en los datos <span aria-hidden="true">↘</span></a>
+        </div>
+        <div class="hero-art" aria-label="Composición gráfica de líneas de datos en verde y naranja" role="img">
+          <div class="art-label art-label-top"></div>
+          <svg viewBox="0 0 540 500" aria-hidden="true">
+            <path d="M40 95 C130 25 180 190 265 126 S420 30 500 100" class="art-line green-line"/>
+            <path d="M30 225 C115 160 185 330 275 246 S410 170 510 240" class="art-line orange-line"/>
+            <path d="M38 365 C130 270 190 430 280 350 S405 300 500 365" class="art-line green-line thin"/>
+            <circle cx="265" cy="126" r="10" class="art-dot green-dot"/><circle cx="275" cy="246" r="10" class="art-dot orange-dot"/>
+            <circle cx="280" cy="350" r="7" class="art-dot green-dot"/>
+            <path d="M40 25 V455 M130 25 V455 M220 25 V455 M310 25 V455 M400 25 V455 M490 25 V455" class="art-grid"/>
+            <path d="M25 95 H515 M25 225 H515 M25 365 H515" class="art-grid"/>
+          </svg>
+          <div class="art-label art-label-bottom">EMPLEO · CUIDADOS · ECONOMÍA</div>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <span>5.000 PERSONAS</span><span>2.500 MUJERES · 2.500 HOMBRES</span><span>18–55 AÑOS</span>
+      </div>
+    </section>
+
+    <aside class="filter-bar" aria-label="Filtros generales">
+      <div class="filter-heading"><span class="filter-kicker">EXPLORAR LOS DATOS</span><button id="resetFilters" class="reset-button" type="button">Restablecer ↺</button></div>
+      <div class="global-filters">
+        <label>Sexo
+          <select id="sexFilter">
+            <option value="all">Mujeres y hombres</option>
+            <option value="Mujer">Mujeres</option>
+            <option value="Hombre">Hombres</option>
+          </select>
+        </label>
+        <label>Hijos
+          <select id="parentFilter">
+            <option value="all">Con y sin hijos</option>
+            <option value="yes">Con hijos</option>
+            <option value="no">Sin hijos</option>
+          </select>
+        </label>
+        <label>Edad
+          <select id="ageFilter">
+            <option value="all">Todas las edades</option>
+            <option value="18-24">18–24 años</option>
+            <option value="25-34">25–34 años</option>
+            <option value="35-44">35–44 años</option>
+            <option value="45-55">45–55 años</option>
+          </select>
+        </label>
+        <label>Número de hijos
+          <select id="childrenFilter">
+            <option value="all">Cualquier número</option>
+            <option value="1">1 hijo/a</option>
+            <option value="2">2 hijos/as</option>
+            <option value="3+">3 o más</option>
+          </select>
+        </label>
+      </div>
+      <div class="filter-foot"><span id="filterCount" aria-live="polite">Cargando datos…</span><span>Filtros generales</span></div>
+    </aside>
+
+    <section class="chapter chapter-intro" id="punto-partida">
+      <div class="chapter-heading">
+        <div><p class="chapter-number">00 / EL PUNTO DE PARTIDA</p><h2>¿Qué grupos estamos comparando?</h2></div>
+        <p class="chapter-lead">La comparación no es solo entre mujeres y hombres. También importa distinguir entre quienes tienen hijos y quienes no.</p>
+      </div>
+      <div class="group-cards" id="groupCards" aria-live="polite"></div>
+      <div class="chart-panel overview-panel">
+        <div class="panel-heading"><div><p class="eyebrow">CUATRO GRUPOS · CUATRO INDICADORES</p><h3>Las diferencias no aparecen en un único punto</h3></div><p class="panel-note">Porcentaje dentro de cada grupo.</p></div>
+        <div id="overviewChart" class="chart chart-tall" role="img" aria-label="Comparación de cuatro indicadores entre los cuatro grupos"></div>
+        <div class="chart-foot"><span></span></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="empleo">
+      <div class="chapter-heading">
+        <div><p class="chapter-number">01 / EMPLEO</p><h2>No basta con tener trabajo</h2></div>
+        <p class="chapter-lead">También cuenta la jornada, el tipo de contrato y la edad. Comparar estas condiciones ayuda a ver dónde se concentra la desigualdad.</p>
+      </div>
+      <div class="section-intro"><span class="section-mark green-mark"></span><p>Primero miro quién trabaja. Después, cómo son los empleos de quienes están ocupados.</p></div>
+      <div class="chart-grid">
+        <article class="chart-panel wide-panel">
+          <div class="panel-heading"><div><p class="eyebrow">PARTICIPACIÓN LABORAL</p><h3>¿Quién está trabajando?</h3></div><span class="chart-index">01.1</span></div>
+          <div id="employmentChart" class="chart" role="img" aria-label="Tasa de empleo por grupo"></div>
+          <div class="chart-foot"><span></span></div>
+        </article>
+        <article class="chart-panel wide-panel">
+          <div class="panel-heading"><div><p class="eyebrow">CONDICIONES LABORALES</p><h3>¿Qué tipo de empleo tienen?</h3></div><span class="chart-index">01.2</span></div>
+          <label class="local-control">Mostrar
+            <select id="workCompositionMetric">
+              <option value="tipo_jornada">Tipo de jornada</option>
+              <option value="tipo_contrato">Tipo de contrato</option>
+            </select>
+          </label>
+          <div id="workCompositionChart" class="chart chart-medium" role="img" aria-label="Distribución de jornada o contrato por grupo"></div>
+          <div class="chart-foot"><span>Distribución porcentual entre respuestas válidas. Las categorías sin respuesta no entran en el denominador.</span></div>
+        </article>
+      </div>    </section>
+
+    <section class="chapter chapter-tinted" id="ingresos">
+      <div class="chapter-heading">
+        <div><p class="chapter-number">02 / INGRESOS</p><h2>El trabajo también se mide en ingresos</h2></div>
+        <p class="chapter-lead">Los ingresos personales dan otra pista sobre la independencia económica. Aquí interesa ver toda la distribución, no quedarse solo con una media.</p>
+      </div>
+      <div class="chart-panel wide-panel">
+        <div class="panel-heading"><div><p class="eyebrow">DISTRIBUCIÓN DE INGRESOS PERSONALES</p><h3>¿En qué tramos se sitúa cada grupo?</h3></div><span class="chart-index">02.1</span></div>
+        <div id="incomeDistributionChart" class="chart chart-large" role="img" aria-label="Distribución de tramos de ingresos personales entre los cuatro grupos"></div>
+        <div class="chart-foot"><span></span></div>
+      </div>
+      <div class="chart-grid two-col income-lower">
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">COMPARAR UN TRAMO</p><h3>¿Qué proporción está en cada situación?</h3></div><span class="chart-index">02.2</span></div>
+          <label class="local-control">Indicador
+            <select id="incomeMetric">
+              <option value="noIncome">No tiene ingresos</option>
+              <option value="under1000">Menos de 1.000 €</option>
+              <option value="over1500">1.500 € o más</option>
+            </select>
+          </label>
+          <div id="incomeMetricChart" class="chart" role="img" aria-label="Comparación de un indicador de ingresos"></div>
+          <div class="chart-foot"><span></span></div>
+        </article>
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">ESTUDIOS E INGRESOS</p><h3>¿Qué pasa al comparar el nivel de estudios?</h3></div><span class="chart-index">02.3</span></div>
+          <label class="local-control">Nivel de estudios
+            <select id="educationFilter"><option value="all">Todos los niveles</option></select>
+          </label>
+          <div id="educationIncomeChart" class="chart chart-tall" role="img" aria-label="Mapa de calor del tramo mediano de ingresos por estudios y grupo"></div>
+          <div class="chart-foot"><span></span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="chapter" id="cuidados">
+      <div class="chapter-heading">
+        <div><p class="chapter-number">03 / CUIDADOS</p><h2>Los cuidados también forman parte del trabajo</h2></div>
+        <p class="chapter-lead">Quién cuida, qué recursos se utilizan y cuánto cuestan son preguntas necesarias para entender cómo se organiza la vida familiar.</p>
+      </div>
+      <div class="section-intro"><span class="section-mark orange-mark"></span><p>Para esta parte tomo a las personas que conviven con algún hijo o hija menor de 14 años y tienen una respuesta válida en la variable analizada.</p></div>
+      <article class="chart-panel wide-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ORGANIZACIÓN DEL CUIDADO</p><h3>¿Qué recursos aparecen en las respuestas?</h3></div><span class="chart-index">03.1</span></div>
+        <label class="local-control">
+          <select id="careView">
+            <option value="components">Recursos mencionados</option>
+            <option value="combinations">Combinaciones de cuidado</option>
+          </select>
+        </label>
+        <div id="careResourcesChart" class="chart chart-large" role="img" aria-label="Recursos y combinaciones de cuidado por sexo"></div>
+        <div class="chart-foot"><span id="careChartNote">En recursos mencionados, una misma respuesta puede incluir más de una opción; los porcentajes no tienen por qué sumar 100 %.</span></div>
+      </article>
+      <div class="chart-grid two-col">
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">GASTO EN CUIDADOS</p><h3>¿Cuánto se paga?</h3></div><span class="chart-index">03.2</span></div>
+          <div id="careExpenseChart" class="chart" role="img" aria-label="Distribución del gasto en cuidados por sexo"></div>
+          <div class="chart-foot"><span></span></div>
+        </article>
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">VALORACIÓN DEL CUIDADO</p><h3>¿Qué satisfacción declaran?</h3></div><span class="chart-index">03.3</span></div>
+          <div id="careSatisfactionChart" class="chart" role="img" aria-label="Distribución de satisfacción con los recursos de cuidado"></div>
+          <div class="chart-foot"><span>Escala de 0 a 10.</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="chapter chapter-tinted" id="trayectoria">
+      <div class="chapter-heading">
+        <div><p class="chapter-number">04 / TRAYECTORIA LABORAL</p><h2>¿En qué situación estaban cuando llegó el primer hijo?</h2></div>
+        <p class="chapter-lead">La edad a la que se tiene el primer hijo y la situación laboral en ese momento ayudan a poner las trayectorias en contexto.</p>
+      </div>
+      <div class="chart-grid two-col">
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">SITUACIÓN LABORAL</p><h3>El empleo en el momento del primer hijo</h3></div><span class="chart-index">04.1</span></div>
+          <div id="firstChildStatusChart" class="chart" role="img" aria-label="Situación laboral al tener el primer hijo, por sexo"></div>
+          <div class="chart-foot"><span></span></div>
+        </article>
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">EDAD AL TENER EL PRIMER HIJO</p><h3>¿A qué edad ocurrió?</h3></div><span class="chart-index">04.2</span></div>
+          <div id="firstChildAgeChart" class="chart" role="img" aria-label="Distribución de la edad al tener el primer hijo"></div>
+          <div class="chart-foot"><span></span></div>
+        </article>
+      </div>
+      <article class="chart-panel wide-panel">
+        <div class="panel-heading"><div><p class="eyebrow">TRAYECTORIA</p><h3>Primer empleo, estabilidad y primer hijo</h3></div><span class="chart-index">04.3</span></div>
+        <div id="careerTimelineChart" class="chart chart-medium" role="img" aria-label="Edades medianas e intervalos intercuartílicos de distintos momentos vitales"></div>
+        <div class="chart-foot"><span>Mediana y rango intercuartílico.</span></div>
+      </article>
+    </section>
+
+    <section class="chapter" id="hijos">
+      <div class="chapter-heading">
+        <div><p class="chapter-number">05 / EDAD Y NÚMERO DE HIJOS</p><h2>¿Cambian las diferencias según la edad de los hijos?</h2></div>
+        <p class="chapter-lead">No es lo mismo convivir con un bebé que con un adolescente. También puede cambiar la situación cuando aumenta el número de hijos.</p>
+      </div>
+      <div class="chart-grid two-col">
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">NÚMERO DE HIJOS</p><h3>¿Qué ocurre cuando hay más hijos?</h3></div><span class="chart-index">05.1</span></div>
+          <label class="local-control">Indicador
+            <select id="familyMetric">
+              <option value="employment">Tasa de empleo</option>
+              <option value="partTime">Jornada parcial</option>
+              <option value="noIncome">Sin ingresos personales</option>
+            </select>
+          </label>
+          <div id="childrenNumberChart" class="chart" role="img" aria-label="Indicador laboral o de ingresos según número de hijos y sexo"></div>
+          <div class="chart-foot"><span></span></div>
+        </article>
+        <article class="chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">EDAD DE LOS MENORES</p><h3>¿En qué etapa aparecen las diferencias?</h3></div><span class="chart-index">05.2</span></div>
+          <label class="local-control">Indicador
+            <select id="childAgeMetric">
+              <option value="employment">Tasa de empleo</option>
+              <option value="partTime">Jornada parcial</option>
+              <option value="noIncome">Sin ingresos personales</option>
+            </select>
+          </label>
+          <div id="childAgeHeatmap" class="chart chart-tall" role="img" aria-label="Mapa de calor de indicadores según la edad de los hijos y el sexo"></div>
+          <div class="chart-foot"><span>Las franjas de edad no son excluyentes: una persona puede convivir con hijos de varias edades.</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing-section" id="conclusiones">
+      <p class="chapter-number">06 / PARA CERRAR</p>
+      <h2>La desigualdad no está en un solo dato</h2>
+      <p>El empleo, los ingresos y los cuidados están conectados. Mirarlos por separado deja parte de la historia fuera. Esta comparación permite localizar diferencias, pero también recuerda que detrás de cada porcentaje hay situaciones familiares y laborales distintas.</p>
+      <div class="closing-rule"><span></span><span></span><span></span><span></span></div>
+      <p class="closing-small">Los resultados describen esta muestra de la Encuesta de Fecundidad de 2018. No permiten afirmar que tener hijos sea la causa directa de las diferencias observadas.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>LA PENALIZACIÓN DE LA MATERNIDAD</span><span>VISUALIZACIÓN DE DATOS · 2018</span><a href="#inicio">Volver arriba ↑</a></footer>
+  <div id="tooltip" class="tooltip" role="status" aria-live="polite"></div>
+</body>
+</html>
